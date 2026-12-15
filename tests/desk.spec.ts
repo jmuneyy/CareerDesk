@@ -83,3 +83,17 @@ test('Private API denies unsigned clients and cross-site writes', async ({ reque
     ).status(),
   ).toBe(403)
 })
+
+test('Role Trail identifies the demo, workspace and public portfolio', async ({ page }) => {
+  for (const [path, title] of [
+    ['/demo', 'Interactive demo'],
+    ['/app', 'Private workspace'],
+    ['/p/demo', 'Portfolio'],
+  ]) {
+    await page.goto(path)
+    await expect(page).toHaveTitle(title + ' · Role Trail')
+    await expect(page.getByRole('link', { name: 'Role Trail home' })).toBeVisible()
+    await expect(page.locator('body')).not.toContainText(/careerdesk/i)
+  }
+  await expect(page.getByText('Built with Role Trail')).toBeVisible()
+})

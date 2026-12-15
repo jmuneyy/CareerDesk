@@ -4,7 +4,11 @@ import { example } from '@/lib/example'
 import { forPublication, publicationSchema, slugSchema } from '@/lib/model'
 import { publicClient, configured } from '@/lib/server'
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Portfolio', robots: 'noindex' }
+export const metadata = {
+  title: 'Portfolio',
+  description: 'Explore selected projects, skills and professional experience on Role Trail.',
+  robots: 'noindex',
+}
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   if (slug === 'demo') return <EmployerPage demo profile={forPublication(example().profile)} />

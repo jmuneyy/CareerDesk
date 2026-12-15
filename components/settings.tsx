@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Download, Trash2, Plus, Upload, LogOut, Search } from 'lucide-react'
-import { Desk, Job, boardSchema, Board, mergeBoards, list, backupPreview } from '@/lib/model'
+import { Desk, Job, boardSchema, Board, mergeBoards, list, backupPreview, backupVersion } from '@/lib/model'
 import { download, ErrorText, Modal, request, message } from './ui'
 type Options = {
   data: Desk
@@ -243,10 +243,10 @@ export function Settings({
             <button
               onClick={() =>
                 download(
-                  new Blob([JSON.stringify({ version: 'careerdesk/1', data })], {
+                  new Blob([JSON.stringify({ version: backupVersion, data })], {
                     type: 'application/json',
                   }),
-                  'careerdesk-backup-' + today + '.json',
+                  'role-trail-backup-' + today + '.json',
                 )
               }
             >
@@ -270,7 +270,7 @@ export function Settings({
                     show(backupPreview(data, JSON.parse(await file.text())))
                   } catch {
                     fail(
-                      'Unable to import. Choose a compatible careerdesk/1 JSON file under 3.5 MB. No records changed.',
+                      'Unable to import. Choose a Role Trail JSON backup under 3.5 MB. No records changed.',
                     )
                   }
                 }}

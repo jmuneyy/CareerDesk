@@ -71,7 +71,7 @@ export async function request(
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data)
-    throw new Error(data?.error ?? 'Unable to reach CareerDesk. Please try again.')
+    throw new Error(data?.error ?? 'Unable to reach Role Trail. Please try again.')
   return data
 }
 export const message = (error: unknown) =>

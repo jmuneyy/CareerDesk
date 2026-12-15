@@ -1,14 +1,11 @@
+import Image from 'next/image'
 import { ComponentProps } from 'react'
+
 export function Brand() {
   return (
-    <a className="brand" href="/" aria-label="CareerDesk home">
-      <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden>
-        <rect width="40" height="40" rx="11" fill="#12614f" />
-        <path d="M8 27V15l7-4v16z" fill="#a6d3ad" />
-        <path d="M17 27V13l7-4v18z" fill="#ddf4ba" />
-        <path d="M26 27V16l6-3v14z" fill="#fff" />
-      </svg>
-      CareerDesk
+    <a className="brand" href="/" aria-label="Role Trail home">
+      <Image src="/icon.svg" width={36} height={36} alt="" unoptimized />
+      Role Trail
     </a>
   )
 }

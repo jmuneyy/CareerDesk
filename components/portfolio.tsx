@@ -106,9 +106,9 @@ export function EmployerPage({
         )}
         {!preview && (
           <footer>
-            <span>Built with CareerDesk</span>
+            <span>Built with Role Trail</span>
             <a className="link" href="/demo">
-              Try CareerDesk <ArrowUpRight />
+              Try Role Trail <ArrowUpRight />
             </a>
           </footer>
         )}

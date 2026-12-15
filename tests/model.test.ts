@@ -52,9 +52,8 @@ test('portfolio projection is detached and excludes unselected fields and projec
   )
 })
 test('repeat backup preserves dates, versions and application history without duplicates', () => {
-  const backup = { version: 'careerdesk/1', data }
-  const initial = backupPreview(emptyDesk(), backup)
-  const again = backupPreview(initial.merged, backup)
+  const initial = backupPreview(emptyDesk(), { version: 'careerdesk/1', data })
+  const again = backupPreview(initial.merged, { version: 'roletrail/1', data })
   assert.equal(again.jobs + again.docs, 0)
   assert.deepEqual(again.merged, data)
   assert.throws(() => backupPreview(emptyDesk(), { version: 'careerdesk/1', jobs: [] }))

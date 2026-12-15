@@ -1,4 +1,6 @@
-# CareerDesk
+# Role Trail
+
+[Live demo](https://www.roletrail.io/demo) · [Sample portfolio](https://www.roletrail.io/p/demo) · [Private workspace](https://www.roletrail.io/app)
 
 A job search workspace, an interactive demo with fictional data and a portfolio that employers can open without an account. Built with Next.js App Router, React, TypeScript and Supabase.
 
@@ -38,7 +40,7 @@ Visit [localhost:3000](http://localhost:3000). The demo keeps edits in session s
 
 ### Data and deployment
 
-- Private state lives in an owner-scoped JSON document in Postgres. Each write compares a revision number to prevent stale-device overwrites. Reload to fetch another device's changes. The 3.5 MB limit makes this a small personal workspace. Export portable backups from Settings. Import accepts this app's `{version:"careerdesk/1",data:...}` envelope, previews counts and skips duplicates. Backups are plaintext and should stay offline.
+- Private state lives in an owner-scoped JSON document in Postgres. Each write compares a revision number to prevent stale-device overwrites. Reload to fetch another device's changes. The 3.5 MB limit makes this a small personal workspace. Export portable backups from Settings. New backups use `roletrail/1`. Imports accept earlier backups, preview record counts and skip duplicates. Backups are plaintext and should stay offline.
 - Server endpoints validate input, verify the authenticated user, require same-origin JSON mutations and access the database with the user's permissions. RLS isolates each owner's row and private Storage folder. Optional DOCX archives use a SHA-256 content hash under the user's ID. The data backup excludes binary archives and published snapshots.
 - Publishing uses a field allowlist and a separate table. The public reader has no cookies or access to owner IDs. Portfolio URLs are public, including to anyone querying the public projection. Pages are dynamic and use no-store headers. Unpublishing cannot erase copies made by others.
 - For Vercel use the Next.js preset and configure both variables only for Production. Without variables, deployments serve the fictional demo with private endpoints disabled. Use an isolated Supabase project if you need authenticated previews. Never put production credentials in PR workflows.

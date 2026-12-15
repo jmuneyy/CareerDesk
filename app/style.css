@@ -420,7 +420,7 @@ blockquote {
   letter-spacing: -0.055em;
   line-height: 1;
 }
-.brand svg {
+.brand img {
   width: 35px;
   height: 35px;
 }
@@ -1404,7 +1404,7 @@ dialog::backdrop {
     font-size: 22px;
     gap: 8px;
   }
-  .brand svg {
+  .brand img {
     width: 32px;
     height: 32px;
   }
@@ -1730,7 +1730,7 @@ dialog::backdrop {
     font-size: 21px;
     gap: 7px;
   }
-  .brand svg {
+  .brand img {
     width: 30px;
     height: 30px;
   }

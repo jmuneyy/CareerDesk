@@ -113,7 +113,7 @@ export function PrivateDesk({ connected }: { connected: boolean }) {
                 say('')
               }}
             >
-              {register ? 'Already registered? Sign in' : 'New to CareerDesk? Create account'}
+              {register ? 'Already registered? Sign in' : 'New to Role Trail? Create account'}
             </button>
           </>
         ) : (

@@ -268,7 +268,7 @@ export function Track({ job, data, today, close, save }: EditorProps & { job: Jo
           </>
         )}
         <p className="hint">
-          This updates your tracker. CareerDesk never submits an application for you.
+          This updates your tracker. Role Trail never submits an application for you.
         </p>
         <button disabled={busy} className="primary">
           <Check />

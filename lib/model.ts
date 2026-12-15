@@ -303,8 +303,11 @@ export function mergeBoards(old: Job[], incoming: Job[], today: string) {
   }
   return jobs
 }
+export const backupVersion = 'roletrail/1'
 export function backupPreview(current: Desk, raw: unknown) {
-  const { data } = z.object({ version: z.literal('careerdesk/1'), data: deskSchema }).parse(raw)
+  const { data } = z
+    .object({ version: z.enum([backupVersion, 'careerdesk/1']), data: deskSchema })
+    .parse(raw)
   const jobs: Job[] = [],
     docs: Document[] = []
   for (const j of data.jobs)

@@ -34,7 +34,8 @@ const pages = [
 ] as const
 type Section = (typeof pages)[number][0]
 type Dialog = 'settings' | 'reset' | 'edit' | 'track' | 'remove' | 'search'
-const key = 'careerdesk.sample.v1'
+const key = 'roletrail.sample.v1'
+const previousKey = 'careerdesk.sample.v1'
 export function DeskApp({ mode, today, session }: Props) {
   const demo = mode === 'demo'
   const [data, set] = useState(() => session?.data ?? example(new Date(today + 'T12:00:00')))
@@ -53,8 +54,14 @@ export function DeskApp({ mode, today, session }: Props) {
   useEffect(() => {
     if (!demo) return
     try {
-      const saved = sessionStorage.getItem(key)
-      if (saved) set(deskSchema.parse(JSON.parse(saved)))
+      const saved = sessionStorage.getItem(key) ?? sessionStorage.getItem(previousKey)
+      if (saved) {
+        set(deskSchema.parse(JSON.parse(saved)))
+        if (sessionStorage.getItem(previousKey) !== null) {
+          sessionStorage.setItem(key, saved)
+          sessionStorage.removeItem(previousKey)
+        }
+      }
     } catch {
       tell('Using a fresh demo')
     }
@@ -205,7 +212,7 @@ export function DeskApp({ mode, today, session }: Props) {
                 <>
                   <button className="scrim" aria-label="Close menu" onClick={() => toggle(false)} />
                   <div className="menu">
-                    {demo && <p>Try CareerDesk with fictional data. Edits stay in this tab.</p>}
+                    {demo && <p>Try Role Trail with fictional data. Edits stay in this tab.</p>}
                     <button onClick={() => show('settings')}>
                       <Settings2 />
                       Settings
@@ -303,6 +310,7 @@ export function DeskApp({ mode, today, session }: Props) {
               className="primary"
               onClick={() => {
                 sessionStorage.removeItem(key)
+                sessionStorage.removeItem(previousKey)
                 set(example(new Date(today + 'T12:00:00')))
                 go('Job explorer')
                 bump((n) => n + 1)
