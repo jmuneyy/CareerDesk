@@ -1,8 +1,25 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+async function checkFooter(page: Page) {
+  const footer = page.getByRole('contentinfo')
+  await expect(footer).toHaveCount(1)
+  await expect(footer.getByRole('link')).toHaveCount(3)
+  // Check actual positions before any clicks or focus changes can auto-scroll.
+  await expect.poll(() => footer.evaluate((el) => {
+    const rect = el.getBoundingClientRect()
+    if (Math.abs(rect.bottom - window.innerHeight) > 1 || rect.height > 62) return false
+    return Array.from(el.querySelectorAll('a')).every((a) => {
+      const r = a.getBoundingClientRect()
+      const target = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return r.left >= 0 && r.right <= window.innerWidth && r.height >= 44 && a.contains(target)
+    })
+  })).toBe(true)
+}
 
 test('Privacy, terms and help are reachable from every entry point', async ({ page }) => {
-  for (const path of ['/', '/demo', '/app', '/invite', '/p/demo', '/privacy', '/terms', '/contact']) {
+  for (const path of ['/', '/demo', '/app', '/invite', '/p/demo', '/privacy', '/terms', '/contact', '/p/ab']) {
     await page.goto(path)
+    await checkFooter(page)
     const footer = page.getByRole('contentinfo', { name: 'Role Trail information' })
     await expect(footer.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy')
     await expect(footer.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', '/terms')
@@ -11,6 +28,31 @@ test('Privacy, terms and help are reachable from every entry point', async ({ pa
       await expect(page.locator('main a[href="/privacy"]')).toBeVisible()
       await expect(page.locator('body')).not.toContainText('Create account')
     }
+  }
+})
+
+test('The mobile footer stays reachable through long job lists and all workspace sections', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 660 })
+  await page.goto('/demo')
+  await page.waitForLoadState('networkidle')
+  await checkFooter(page)
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2))
+  await checkFooter(page)
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await checkFooter(page)
+  const lastJob = page.locator('.job-card').last()
+  await expect(lastJob).toBeInViewport({ ratio: 0.99 })
+  for (const name of ['Applications', 'Documents', 'Portfolio', 'Job explorer']) {
+    const tab = page.getByRole('button', { name, exact: true })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-current', 'page')
+    await checkFooter(page)
+  }
+  const footer = page.getByRole('contentinfo')
+  for (const [label, href] of [['Privacy Policy', 'privacy'], ['Terms of Use', 'terms'], ['Contact', 'contact']]) {
+    await footer.getByRole('link', { name: label }).click()
+    await expect(page).toHaveURL('/' + href)
+    await checkFooter(page)
   }
 })
 
@@ -55,7 +97,12 @@ test('Activating with a code acknowledges the linked terms without extra checkbo
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/app$/)
   await expect(page.getByRole('heading', { name: 'Job explorer' })).toBeVisible()
-  await page.getByRole('button', { name: 'Portfolio' }).click()
+  for (const name of ['Job explorer', 'Applications', 'Documents', 'Portfolio']) {
+    const tab = page.getByRole('button', { name, exact: true })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-current', 'page')
+    await checkFooter(page)
+  }
   await page.getByLabel('Display name').fill('Test member')
   await page.getByLabel('Professional headline').fill('Engineer')
   await page.getByLabel('Portfolio address').fill('test-member')
@@ -81,4 +128,21 @@ test('Anyone can file a private request without signing in', async ({ page }) =>
   await page.getByRole('button', { name: 'Send request' }).click()
   await expect(page.getByRole('status')).toContainText('Request received')
   expect(page.url()).not.toContain('visitor')
+})
+
+test('The footer leaves the end of the sign-in form clear and stays off printed portfolios', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 630 })
+  await page.goto('/app')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await checkFooter(page)
+  const footer = page.getByRole('contentinfo')
+  const link = page.locator('main a[href="/demo"]')
+  await expect(link).toBeVisible()
+  const end = await link.boundingBox()
+  const bar = await footer.boundingBox()
+  expect(end!.y + end!.height).toBeLessThanOrEqual(bar!.y)
+  await page.goto('/p/demo')
+  await checkFooter(page)
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.site-footer')).toBeHidden()
 })

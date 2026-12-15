@@ -16,11 +16,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <body>
         {children}
-        <footer className="site-footer wrap" aria-label="Role Trail information">
-          <span>Role Trail</span>
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms of Use</a>
-          <a href="/contact">Contact &amp; accessibility</a>
+        <footer className="site-footer" aria-label="Role Trail information">
+          <div className="wrap footer-row">
+            <span className="footer-brand">Role Trail</span>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Use</a>
+            <a href="/contact" aria-label="Contact & accessibility">
+              Contact<span className="footer-extra">&nbsp;&amp; accessibility</span>
+            </a>
+          </div>
         </footer>
       </body>
     </html>

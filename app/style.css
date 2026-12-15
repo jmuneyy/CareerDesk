@@ -1,4 +1,6 @@
 :root {
+  --footer-height: 54px;
+  --footer-space: calc(var(--footer-height) + 1px + env(safe-area-inset-bottom, 0px));
   --bg: #f6f8f5;
   --ink: #172c27;
   --pine: #103e33;
@@ -15,9 +17,14 @@
 }
 html {
   color-scheme: light;
+  scroll-padding-bottom: calc(var(--footer-space) + 12px);
 }
 body {
   margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--ink);
   font:
@@ -1211,7 +1218,7 @@ dialog::backdrop {
   align-items: center;
   gap: 12px;
   position: fixed;
-  bottom: 30px;
+  bottom: calc(var(--footer-space) + 12px);
   left: 50%;
   transform: translateX(-50%);
   border-radius: 12px;
@@ -1240,7 +1247,7 @@ dialog::backdrop {
 .auth {
   background: var(--bg) url('/valley.svg') no-repeat right top;
   background-size: auto 340px;
-  min-height: 100dvh;
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -1281,9 +1288,11 @@ dialog::backdrop {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+body > .employer {
+  flex: 1 0 auto;
+}
 .employer {
   background: #fff;
-  min-height: 100vh;
   overflow-wrap: anywhere;
 }
 .public-nav {
@@ -1352,12 +1361,14 @@ dialog::backdrop {
   font-size: 23px;
   line-height: 1.32;
 }
-.folio-main footer {
+.portfolio-credit {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-top: 60px;
-  border-top: 1px solid var(--line);
-  padding-top: 22px;
+  margin-top: 40px;
+  border-radius: 12px;
+  padding: 16px 20px;
+  background: var(--bg);
   font-size: 14px;
   color: var(--muted);
 }
@@ -1969,7 +1980,7 @@ dialog::backdrop {
   .project {
     gap: 14px;
   }
-  .folio-main footer {
+  .portfolio-credit {
     flex-direction: column;
     gap: 10px;
   }
@@ -2026,7 +2037,7 @@ dialog::backdrop {
 }
 @media print {
   .public-nav,
-  .folio-main footer {
+  .portfolio-credit {
     display: none;
   }
   .profile-hero {
@@ -2044,24 +2055,42 @@ dialog::backdrop {
 
 /* Site information and the decision points that link to it. */
 .site-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin-top: auto;
+  flex: none;
+  border-top: 1px solid #d5e1d9;
+  background: #fff;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  font-size: 14px;
+}
+.footer-row {
+  min-height: var(--footer-height);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 24px;
-  padding: 22px 0 30px;
-  border-top: 1px solid #cddbd3;
-  color: #425c52;
-  font-size: 14px;
+  gap: 0 26px;
 }
-.site-footer span {
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-right: auto;
-  font-weight: 700;
   color: var(--pine);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.footer-brand::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: url('/icon.svg') center / contain no-repeat;
 }
 .site-footer a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
 }
 .site-footer a,
 .notice a,
@@ -2168,18 +2197,36 @@ p.notice {
   .info-hero p {
     font-size: 16px;
   }
-  .site-footer {
-    gap: 3px 18px;
-  }
-  .site-footer span {
-    flex-basis: 100%;
-  }
   .info-body select, .info-body input, .info-body textarea,
   .sign-in input:not([type='checkbox']) {
     font-size: 16px;
   }
 }
+@media (max-width: 650px) {
+  :root {
+    --footer-height: 46px;
+  }
+  .footer-brand {
+    display: none;
+  }
+  .footer-row {
+    justify-content: space-evenly;
+    column-gap: 10px;
+  }
+  .site-footer {
+    font-size: 13px;
+  }
+}
+@media (max-width: 440px) {
+  .footer-extra {
+    display: none;
+  }
+}
 @media print {
+  body {
+    display: block;
+    min-height: 0;
+  }
   .info-header, .info-jump, .site-footer {
     display: none;
   }

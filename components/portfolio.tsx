@@ -105,12 +105,12 @@ export function EmployerPage({
           </>
         )}
         {!preview && (
-          <footer>
+          <div className="portfolio-credit">
             <span>Built with Role Trail</span>
             <a className="link" href="/demo">
               Try Role Trail <ArrowUpRight />
             </a>
-          </footer>
+          </div>
         )}
       </div>
     </div>
