@@ -54,6 +54,14 @@ export function endpoint(handler: (req: Request, session: Access) => Promise<Res
         error,
       } = await db.auth.getUser()
       if (error || !user || user.is_anonymous) return failure('Sign in to access your workspace.', 401)
+      if (!user.invited_at || !user.email_confirmed_at) return failure('Invitation required.', 403)
+      const membership = await db
+        .from('workspace_agreements')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle()
+      if (membership.error) return failure('Could not verify workspace access. Try again.', 503)
+      if (!membership.data) return failure('Please finish accepting your invitation.', 403)
       return await handler(req, { db, owner: user.id, email: user.email ?? '' })
     } catch (e) {
       if (e instanceof z.ZodError || e instanceof SyntaxError)

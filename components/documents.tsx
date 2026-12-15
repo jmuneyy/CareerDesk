@@ -288,6 +288,13 @@ export function Documents({ data, today, save, demo, start, notify }: Props) {
             />
             {data.profile.linkedin || 'No LinkedIn profile saved'}
           </label>
+          {!demo && (
+            <div className="notice">
+              Downloads stay on your device. Archiving saves a separate copy in private storage.
+              Deleting the draft leaves that copy in place.{' '}
+              <a href="/contact" target="_blank" rel="noreferrer">Request archive deletion</a>
+            </div>
+          )}
           <ErrorText error={error} />
           <div className="actions">
             <button className="primary" onClick={() => deliver()}>
@@ -305,7 +312,10 @@ export function Documents({ data, today, save, demo, start, notify }: Props) {
       )}
       {confirm && selected && (
         <Modal title="Delete document?" close={() => ask(false)}>
-          <p>This permanently deletes {selected.title} and its version history.</p>
+          <p>
+            This removes {selected.title} and its version history from the workspace.
+            Downloads{!demo && ' and separately archived files'} will remain.
+          </p>
           <button
             className="danger"
             onClick={async () => {

@@ -5,12 +5,12 @@ import { Brand } from './brand'
 import { DeskApp, Session } from './desk'
 import { dateAt, deskSchema } from '@/lib/model'
 import { ErrorText, message, request } from './ui'
-export function PrivateDesk({ connected }: { connected: boolean }) {
+import { termsVersion } from '@/lib/access'
+
+export function PrivateDesk({ connected, invite = false }: { connected: boolean; invite?: boolean }) {
   const [session, start] = useState<Session>(),
     [busy, wait] = useState(connected),
-    [register, toggle] = useState(false),
-    [error, fail] = useState(''),
-    [status, say] = useState('')
+    [error, fail] = useState('')
   async function load() {
     try {
       const res = await fetch('/api/desk', { cache: 'no-store' })
@@ -19,6 +19,7 @@ export function PrivateDesk({ connected }: { connected: boolean }) {
       if (!res.ok) throw new Error(json.error)
       const data = deskSchema.safeParse(json.data)
       if (!data.success) throw new Error('Unable to load workspace data. No records were changed.')
+      if (invite) return location.replace('/app')
       start({ ...json, data: data.data })
     } catch (e) {
       fail(message(e))
@@ -33,23 +34,25 @@ export function PrivateDesk({ connected }: { connected: boolean }) {
     }
     window.addEventListener('pageshow', restore)
     return () => window.removeEventListener('pageshow', restore)
-  }, [connected])
+  }, [connected, invite])
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     wait(true)
     fail('')
-    say('')
     const form = new FormData(e.currentTarget)
     try {
-      const { confirm } = await request('auth', {
-        action: register ? 'register' : 'login',
+      await request('auth', {
+        action: invite ? 'invite' : 'login',
         email: form.get('email'),
         password: form.get('password'),
+        ...(invite ? {
+          token: form.get('token'),
+          adult: form.has('adult'),
+          terms: form.has('terms') ? termsVersion : undefined,
+        } : {}),
       })
-      if (confirm) {
-        say('Check your inbox to confirm your email, then return here and sign in.')
-        toggle(false)
-      } else await load()
+      if (invite) location.replace('/app')
+      else await load()
     } catch (e) {
       fail(message(e))
     } finally {
@@ -67,15 +70,20 @@ export function PrivateDesk({ connected }: { connected: boolean }) {
           <LockKeyhole />
           Private workspace
         </span>
-        <h1>{register ? 'Create account' : 'Sign in'}</h1>
+        <h1>{invite ? 'Accept invitation' : 'Sign in'}</h1>
+        <p>
+          {invite
+            ? 'Use the email address and one-time code from your invitation. Choose a password for future visits.'
+            : 'Access is by invitation for adults 18 and older.'}
+        </p>
+        <div className="notice">
+          We use your email and credentials to manage access. Supabase handles authentication.
+          A session cookie keeps you signed in.{' '}
+          <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+        </div>
         {connected ? (
           <>
-            <p>
-              {register
-                ? 'Start with a private, empty workspace.'
-                : 'Access your jobs, documents and portfolio.'}
-            </p>
-            <form className="stack" onSubmit={submit}>
+            <form className="stack" onSubmit={submit} method="post">
               <label>
                 Email
                 <input
@@ -86,35 +94,51 @@ export function PrivateDesk({ connected }: { connected: boolean }) {
                   placeholder="you@example.com"
                 />
               </label>
+              {invite && (
+                <label>
+                  One-time code
+                  <input
+                    type="text"
+                    name="token"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    pattern="[0-9]{6,10}"
+                    maxLength={10}
+                  />
+                </label>
+              )}
               <label>
-                Password
+                {invite ? 'Choose a password' : 'Password'}
                 <input
                   type="password"
                   name="password"
                   required
-                  minLength={register ? 10 : 1}
+                  minLength={invite ? 10 : 1}
                   maxLength={256}
-                  placeholder={register ? 'At least 10 characters' : ''}
-                  autoComplete={register ? 'new-password' : 'current-password'}
+                  placeholder={invite ? 'At least 10 characters' : ''}
+                  autoComplete={invite ? 'new-password' : 'current-password'}
                 />
               </label>
+              {invite && (
+                <>
+                  <label className="check">
+                    <input type="checkbox" name="adult" required />
+                    I am at least 18 years old.
+                  </label>
+                  <label className="check notice">
+                    <input type="checkbox" name="terms" required />
+                    <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Use</a>.</span>
+                  </label>
+                  <small>We save the date, terms version and your age confirmation without a birth date.</small>
+                </>
+              )}
               <ErrorText error={error} />
-              {status && <p role="status">{status}</p>}
               <button className="primary" disabled={busy}>
-                {busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}
+                {busy ? 'Please wait…' : invite ? 'Activate workspace' : 'Sign in'}
                 <ArrowRight />
               </button>
             </form>
-            <button
-              className="link"
-              onClick={() => {
-                toggle(!register)
-                fail('')
-                say('')
-              }}
-            >
-              {register ? 'Already registered? Sign in' : 'New to Role Trail? Create account'}
-            </button>
           </>
         ) : (
           <p>
@@ -122,6 +146,9 @@ export function PrivateDesk({ connected }: { connected: boolean }) {
             workspace.
           </p>
         )}
+        <a className="link" href={invite ? '/app' : '/invite'}>
+          {invite ? 'Already activated? Sign in' : 'Have an invitation? Enter your code'}
+        </a>
         <hr />
         <a className="link" href="/demo">
           Explore the demo <ArrowRight />

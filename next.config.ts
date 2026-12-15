@@ -20,7 +20,7 @@ const config: NextConfig = {
         ],
       },
       {
-        source: '/(app|api|p)/:path*',
+        source: '/(app|api|p|invite|contact)/:path*',
         headers: [
           { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
           { key: 'X-Robots-Tag', value: 'noindex' },

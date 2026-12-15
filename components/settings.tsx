@@ -194,7 +194,7 @@ export function Settings({
                 Add source
               </button>
             </div>
-            <small>Use each company’s board token from its public job board URL.</small>
+            <small>Use each company’s board token from its public job board URL. Searches send the board token to the provider. Role Trail filters the results by title.</small>
             {boards.map((board, i) => (
               <div className="board" key={i}>
                 <select
@@ -238,7 +238,7 @@ export function Settings({
         <>
           <hr />
           <h3>Private backup</h3>
-          <small>Keep exported files offline. Backups contain your private records.</small>
+          <small>JSON backups are unencrypted and contain private records. Store them securely. They exclude published copies and archived files.</small>
           <div className="actions">
             <button
               onClick={() =>
@@ -257,7 +257,7 @@ export function Settings({
               <Upload />
               Import JSON
               <input
-                className="visually-hidden"
+                className="file-access"
                 type="file"
                 accept=".json"
                 onChange={async (e) => {

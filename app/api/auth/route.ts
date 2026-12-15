@@ -1,31 +1,46 @@
 import { endpoint, failure, reply } from '@/lib/server'
-import { z } from 'zod'
+import { accessRequest } from '@/lib/access'
+
 export const POST = endpoint(async (req, { db }) => {
-  const { email, password, action } = z
-    .object({
-      email: z.email().max(254),
-      password: z.string().min(1).max(256),
-      action: z.enum(['login', 'register']),
-    })
-    .parse(await req.json())
-  const result =
-    action === 'register'
-      ? await db.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: new URL('/app', req.url).href },
-        })
-      : await db.auth.signInWithPassword({ email, password })
-  if (result.error)
+  const input = accessRequest.parse(await req.json())
+  const { email, password } = input
+  const invite = input.action === 'invite'
+  const result = invite
+    ? await db.auth.verifyOtp({ type: 'invite', email, token: input.token })
+    : await db.auth.signInWithPassword({ email, password })
+  const { user, session } = result.data
+  if (result.error || !session || !user) {
     return failure(
-      result.error.status === 429
+      result.error?.status === 429
         ? 'Please wait before trying again.'
-        : action === 'login'
-          ? 'Check your email, password and account confirmation.'
-          : 'Could not create the account. Check the email and password or contact the workspace owner.',
+        : invite
+          ? 'Check the invited email and one-time code. Expired codes need a new invitation.'
+          : 'Check your email and password.',
+      result.error?.status === 429 ? 429 : 400,
     )
-  return reply({ confirm: !result.data.session })
+  }
+  async function stop(note: string) {
+    await db.auth.signOut({ scope: 'local' })
+    return failure(note, 403)
+  }
+  if (!user.invited_at || !user.email_confirmed_at || user.email?.toLowerCase() !== email.toLowerCase())
+    return stop('Access requires a confirmed invitation.')
+  if (invite) {
+    const { error } = await db.auth.updateUser({ password })
+    if (error) return stop('Your code was verified but the password could not be set. Contact Role Trail for help.')
+    const saved = await db.from('workspace_agreements').insert({
+      user_id: user.id,
+      adult: input.adult,
+      terms_version: input.terms,
+    })
+    if (saved.error) return stop('Your agreement could not be recorded. Contact Role Trail for help.')
+  } else {
+    const { data, error } = await db.from('workspace_agreements').select('user_id').eq('user_id', user.id).maybeSingle()
+    if (error || !data) return stop('Contact Role Trail to finish accepting your invitation.')
+  }
+  return reply({ ok: true })
 }, false)
+
 export const DELETE = endpoint(async (_, { db }) => {
   const { error } = await db.auth.signOut({ scope: 'local' })
   return error ? failure('Sign-out failed. Try again.') : reply({ ok: true })

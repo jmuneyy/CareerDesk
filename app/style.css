@@ -4,7 +4,7 @@
   --pine: #103e33;
   --green: #116653;
   --hover: #0b5142;
-  --muted: #61716d;
+  --muted: #526760;
   --line: #dfe5df;
   --active: #eef8f2;
   --serif: 'Fraunces Variable', Georgia, serif;
@@ -142,7 +142,7 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 .button:focus-within {
-  outline: 3px solid #299c8a80;
+  outline: 3px solid #087560;
   outline-offset: 2px;
 }
 button.primary,
@@ -241,7 +241,7 @@ select {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #75837f;
+  color: #596d66;
   opacity: 1;
 }
 input:focus,
@@ -2039,5 +2039,155 @@ dialog::backdrop {
   .project a:after,
   .folio-main .actions a:after {
     content: ' (' attr(href) ')';
+  }
+}
+
+/* Site information and the decision points that link to it. */
+.site-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 22px 0 30px;
+  border-top: 1px solid #cddbd3;
+  color: #425c52;
+  font-size: 14px;
+}
+.site-footer span {
+  margin-right: auto;
+  font-weight: 700;
+  color: var(--pine);
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+.site-footer a,
+.notice a,
+.info-body a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  font-weight: 650;
+}
+.site-footer a:hover,
+.notice a:hover,
+.info-body a:hover {
+  color: var(--pine);
+  text-decoration-thickness: 2px;
+}
+.notice,
+.info-body p.notice {
+  font-size: 14px;
+  color: #3d594f;
+  line-height: 1.55;
+}
+div.notice,
+p.notice {
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: var(--active);
+}
+.info-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 22px;
+}
+.info-wrap {
+  width: min(710px, 89%);
+  margin-inline: auto;
+}
+.info-hero {
+  background: #f3f6ed url('/valley.svg') no-repeat right bottom;
+  background-size: min(48%, 760px) auto;
+  padding-block: clamp(36px, 5vw, 72px);
+}
+.info-hero h1 {
+  margin: 10px 0 18px;
+}
+.info-hero p {
+  color: #274a3b;
+  max-width: 49ch;
+  font-size: 18px;
+}
+.info-body {
+  padding-block: 36px 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 34px;
+  overflow-wrap: anywhere;
+}
+.info-body section {
+  display: grid;
+  gap: 14px;
+  scroll-margin-top: 24px;
+}
+.info-body p {
+  font-size: 16px;
+  line-height: 1.72;
+  color: #374f47;
+}
+.info-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 14px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.info-jump a {
+  padding-block: 6px;
+}
+.file-access {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+@media (min-width: 1360px) {
+  .info-hero {
+    background-size: min(38%, 740px) auto;
+  }
+}
+@media (max-width: 1359px) {
+  .info-hero {
+    background-size: min(32%, 440px) auto;
+  }
+}
+@media (max-width: 840px) {
+  .info-hero {
+    background-size: min(64%, 360px) auto;
+    padding-bottom: 100px;
+  }
+  .info-hero p {
+    font-size: 16px;
+  }
+  .site-footer {
+    gap: 3px 18px;
+  }
+  .site-footer span {
+    flex-basis: 100%;
+  }
+  .info-body select, .info-body input, .info-body textarea,
+  .sign-in input:not([type='checkbox']) {
+    font-size: 16px;
+  }
+}
+@media print {
+  .info-header, .info-jump, .site-footer {
+    display: none;
+  }
+  .info-hero {
+    background: white;
+    padding: 12px 0;
+  }
+  .info-body h2 {
+    break-after: avoid;
   }
 }

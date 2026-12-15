@@ -1,13 +1,15 @@
 # Role Trail
 
-[Live demo](https://www.roletrail.io/demo) · [Sample portfolio](https://www.roletrail.io/p/demo) · [Private workspace](https://www.roletrail.io/app)
+[Live demo](https://www.roletrail.io/demo) · [Sample portfolio](https://www.roletrail.io/p/demo) · [Private workspace](https://www.roletrail.io/app) · [Privacy Policy](https://www.roletrail.io/privacy) · [Terms of Use](https://www.roletrail.io/terms) · [Contact](https://www.roletrail.io/contact)
 
 A job search workspace, an interactive demo with fictional data and a portfolio that employers can open without an account. Built with Next.js App Router, React, TypeScript and Supabase.
 
 | Route          | What you can do                                                                                                             |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `/` or `/demo` | Explore sample jobs, bookmark roles, track an application, edit a résumé and preview a portfolio. Reset from the Demo menu. |
-| `/app`         | Sign in, manage your job search, search company boards, back up your data and publish a portfolio.                          |
+| `/app`         | Invited adults can sign in, manage their job search, search company boards, back up your data and publish a portfolio.                          |
+| `/invite`      | Activate a private workspace with an invited email address and its one-time code. |
+| `/contact`     | Submit a private request for access, correction, deletion, support or accessibility help. |
 | `/p/demo`      | See a fictional employer-facing profile.                                                                                    |
 | `/p/[slug]`    | Read the latest explicitly published snapshot.                                                                              |
 
@@ -34,9 +36,13 @@ Visit [localhost:3000](http://localhost:3000). The demo keeps edits in session s
 
 1. Create a Supabase project. Apply the SQL files in `supabase/migrations` in timestamp order to a fresh database. Supabase Auth and Storage must be available. Use the CLI migration history for existing installations.
 2. Copy `.env.example` to `.env.local`. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` using the project's API settings. The app does not need a secret or service-role key.
-3. Enable email/password authentication. In Supabase Authentication → URL Configuration, set the Site URL to the canonical deployment and allow the exact `/app` return URL. For local development allow `http://localhost:3000/app`. Supabase's built-in email service restricts delivery to project team members. Configure custom SMTP before inviting other users.
-4. Restart the server. Create your account at `/app`, confirm the email, then sign in. For a single-owner installation, create a confirmed user in the Supabase dashboard and disable further signups in Auth settings.
+3. Follow the [operator guide](docs/operations.md) to disable open registration, configure the [Supabase invitation email](supabase/templates/invite.html), and invite your team email. Supabase’s built-in email service restricts delivery to project team members. Configure custom SMTP before inviting others.
+4. Restart the server. Accept your email invitation at `/invite` and sign in at `/app`. The server and database require a confirmed invitation and a record of age and terms acceptance. Existing installations should review account eligibility before applying the membership migration.
 5. Under **Account → Settings**, set your salary floor, skills and Greenhouse or Ashby board tokens. The included starter tokens are editable. Run manual searches by title. Each search requests up to 15 results per board and reports partial failures. Review the results before saving and add required and preferred skills from the full description. No scheduled search, AI service or paid API is required.
+
+### Privacy operations
+
+Use the [operator guide](docs/operations.md) to review the private inbox, verify requests, handle account closure and update policy notices. The form stores requests in Supabase without sending email. Monitor it regularly.
 
 ### Data and deployment
 
@@ -56,4 +62,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Tests cover salary thresholds, board parsing, deduplication, snapshot isolation, repeated imports, DOCX validation and RLS using PostgreSQL in PGlite. Browser checks cover the demo, navigation, document download, publication preview and unauthenticated requests. CI uses no database credentials.
+Tests cover salary thresholds, board parsing, deduplication, snapshot isolation, repeated imports, DOCX validation and RLS using PostgreSQL in PGlite. Browser checks cover the demo, navigation, document download, publication preview and unauthenticated requests. CI uses a local service fixture and no production credentials.

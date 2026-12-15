@@ -212,7 +212,7 @@ export function DeskApp({ mode, today, session }: Props) {
                 <>
                   <button className="scrim" aria-label="Close menu" onClick={() => toggle(false)} />
                   <div className="menu">
-                    {demo && <p>Try Role Trail with fictional data. Edits stay in this tab.</p>}
+                    {demo && <p>Use fictional data only. Edits stay in this tab until you reset the demo.</p>}
                     <button onClick={() => show('settings')}>
                       <Settings2 />
                       Settings

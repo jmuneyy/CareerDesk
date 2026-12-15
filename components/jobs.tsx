@@ -430,7 +430,7 @@ export function Jobs(actions: JobActions & { focusId?: string }) {
             <p>
               {actions.refresh
                 ? 'Your private job queue, matches and notes.'
-                : 'Find opportunities and track your next move.'}
+                : 'Fictional jobs. Demo edits stay in this tab.'}
             </p>
           </div>
           <div className="searchbar">

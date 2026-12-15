@@ -345,7 +345,7 @@ export function Portfolio({ data, save, demo, live, setLive, notify }: Props) {
                 <small>
                   {live
                     ? 'Republishing at a different address will retire your previous link.'
-                    : 'Only you can see this draft.'}
+                    : 'Your draft is private. Anyone can read a published portfolio.'}
                 </small>
               </>
             )}
@@ -445,6 +445,14 @@ export function Portfolio({ data, save, demo, live, setLive, notify }: Props) {
       </div>
       {preview && (
         <Modal title="Employer preview" wide close={() => show(undefined)}>
+          {!demo && (
+            <div className="notice">
+              <strong>Anyone can read and copy this page.</strong> Check every field, link and
+              project below{preview.email ? ', including your email address' : ''}. Unpublishing
+              removes the live page. Copies others made can remain.{' '}
+              <External href="/privacy#publishing">How publishing works</External>
+            </div>
+          )}
           <EmployerPage preview profile={preview} />
           <ErrorText error={error} />
           <div className="spread sticky-actions">
@@ -465,7 +473,7 @@ export function Portfolio({ data, save, demo, live, setLive, notify }: Props) {
       )}
       {confirm && (
         <Modal title="Unpublish portfolio?" close={() => ask(false)}>
-          <p>This removes public access to {path}. Your draft will stay in the workspace.</p>
+          <p>This removes public access to {path}. Your draft stays private. Others may still have copies.</p>
           <ErrorText error={error} />
           <button className="danger" disabled={busy} onClick={withdraw}>
             Unpublish now

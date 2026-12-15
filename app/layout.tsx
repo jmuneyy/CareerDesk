@@ -14,7 +14,15 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <footer className="site-footer wrap" aria-label="Role Trail information">
+          <span>Role Trail</span>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Use</a>
+          <a href="/contact">Contact &amp; accessibility</a>
+        </footer>
+      </body>
     </html>
   )
 }
