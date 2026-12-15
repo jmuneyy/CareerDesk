@@ -7,7 +7,7 @@ A job search workspace, an interactive demo with fictional data and a portfolio 
 | Route          | What you can do                                                                                                             |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `/` or `/demo` | Explore sample jobs, bookmark roles, track an application, edit a résumé and preview a portfolio. Reset from the Demo menu. |
-| `/app`         | Invited adults can sign in, manage their job search, search company boards, back up your data and publish a portfolio.                          |
+| `/app`         | Invited members aged 16 and up can sign in, manage their job search, search company boards, back up your data and publish a portfolio.                          |
 | `/invite`      | Activate a private workspace with an invited email address and its one-time code. |
 | `/contact`     | Submit a private request for access, correction, deletion, support or accessibility help. |
 | `/p/demo`      | See a fictional employer-facing profile.                                                                                    |
@@ -37,7 +37,7 @@ Visit [localhost:3000](http://localhost:3000). The demo keeps edits in session s
 1. Create a Supabase project. Apply the SQL files in `supabase/migrations` in timestamp order to a fresh database. Supabase Auth and Storage must be available. Use the CLI migration history for existing installations.
 2. Copy `.env.example` to `.env.local`. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` using the project's API settings. The app does not need a secret or service-role key.
 3. Follow the [operator guide](docs/operations.md) to disable open registration, configure the [Supabase invitation email](supabase/templates/invite.html), and invite your team email. Supabase’s built-in email service restricts delivery to project team members. Configure custom SMTP before inviting others.
-4. Restart the server. Accept your email invitation at `/invite` and sign in at `/app`. The server and database require a confirmed invitation and a record of age and terms acceptance. Existing installations should review account eligibility before applying the membership migration.
+4. Restart the server. Accept your email invitation at `/invite` and sign in at `/app`. The server and database require a confirmed invitation and an agreement recorded when the member selects **Activate workspace**. The record identifies the eligibility rule and terms version without collecting a birth date or exact age. Existing installations should review account eligibility before applying the membership migration.
 5. Under **Account → Settings**, set your salary floor, skills and Greenhouse or Ashby board tokens. The included starter tokens are editable. Run manual searches by title. Each search requests up to 15 results per board and reports partial failures. Review the results before saving and add required and preferred skills from the full description. No scheduled search, AI service or paid API is required.
 
 ### Privacy operations

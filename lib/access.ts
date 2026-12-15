@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-export const termsVersion = '2026-12-14'
+export const minimumAge = 16
+export const termsVersion = '2026-12-14-v2'
 
 const credentials = {
   email: z.email().max(254),
@@ -13,7 +14,6 @@ export const accessRequest = z.discriminatedUnion('action', [
     email: credentials.email,
     token: z.string().trim().regex(/^\d{6,10}$/),
     password: credentials.password.min(10),
-    adult: z.literal(true),
-    terms: z.literal(termsVersion),
+    acceptTerms: z.literal(termsVersion),
   }),
 ])

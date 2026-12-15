@@ -1,5 +1,5 @@
 import { endpoint, failure, reply } from '@/lib/server'
-import { accessRequest } from '@/lib/access'
+import { accessRequest, minimumAge } from '@/lib/access'
 
 export const POST = endpoint(async (req, { db }) => {
   const input = accessRequest.parse(await req.json())
@@ -30,8 +30,8 @@ export const POST = endpoint(async (req, { db }) => {
     if (error) return stop('Your code was verified but the password could not be set. Contact Role Trail for help.')
     const saved = await db.from('workspace_agreements').insert({
       user_id: user.id,
-      adult: input.adult,
-      terms_version: input.terms,
+      minimum_age: minimumAge,
+      terms_version: input.acceptTerms,
     })
     if (saved.error) return stop('Your agreement could not be recorded. Contact Role Trail for help.')
   } else {

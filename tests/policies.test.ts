@@ -31,8 +31,16 @@ test('RLS isolates desks and private exports. Only the published snapshot is pub
   `)
     for (const filename of readdirSync('supabase/migrations')
       .filter((f) => f.endsWith('.sql'))
-      .sort())
+      .sort()) {
+      // Simulate an existing member before upgrading the agreement format.
+      if (filename.endsWith('_activation_terms_v2.sql')) {
+        await db.exec(`
+          insert into auth.users values ('55555555-5555-4555-a555-555555555555','legacy@example.test',now(),now(),null);
+          insert into workspace_agreements(user_id,adult,terms_version,accepted_at)
+            values ('55555555-5555-4555-a555-555555555555',true,'2026-12-14','2026-12-14T23:00:00Z');`)
+      }
       await db.exec(readFileSync('supabase/migrations/' + filename, 'utf8'))
+    }
     const rows = async (q: string) => (await db.query(q)).rows
     const as = async (user: string) =>
       db.exec(
@@ -41,7 +49,13 @@ test('RLS isolates desks and private exports. Only the published snapshot is pub
     const third = '33333333-3333-4333-a333-333333333333'
     const invited = '44444444-4444-4444-a444-444444444444'
     const agree = (id: string) =>
-      db.exec(`insert into workspace_agreements(user_id,adult,terms_version) values ('${id}',true,'2026-12-14')`)
+      db.exec(`insert into workspace_agreements(user_id,minimum_age,terms_version) values ('${id}',16,'2026-12-14-v2')`)
+    await as('55555555-5555-4555-a555-555555555555')
+    assert.deepEqual(await rows(`select adult, minimum_age, terms_version,
+      accepted_at = '2026-12-14T23:00:00Z'::timestamptz as preserved from workspace_agreements`), [
+      { adult: true, minimum_age: null, terms_version: '2026-12-14', preserved: true },
+    ])
+    await db.exec(`insert into workspaces(data) values ('{"old":true}'); reset role;`)
     await db.exec(`insert into auth.users(id,email,invited_at) values ('${invited}','invite@example.test',now())`)
     await as(invited)
     await assert.rejects(agree(invited))
@@ -49,11 +63,16 @@ test('RLS isolates desks and private exports. Only the published snapshot is pub
     await assert.rejects(agree(third))
     await as(a)
     await assert.rejects(agree(b))
-    await assert.rejects(db.exec(`insert into workspace_agreements(user_id,adult,terms_version) values ('${a}',false,'2026-12-14')`))
+    await assert.rejects(db.exec(`insert into workspace_agreements(user_id,adult,terms_version) values ('${a}',true,'2026-12-14')`))
+    await assert.rejects(db.exec(`insert into workspace_agreements(user_id,terms_version) values ('${a}','2026-12-14-v2')`))
+    await assert.rejects(db.exec(`insert into workspace_agreements(user_id,minimum_age,terms_version) values ('${a}',15,'2026-12-14-v2')`))
     await assert.rejects(db.exec(`insert into workspaces(data) values ('{}')`))
     await assert.rejects(db.exec(`insert into portfolio_publications(slug,profile) values ('abc','{}')`))
     await assert.rejects(db.exec(`insert into storage.objects values ('career-exports','${a}/my.docx')`))
     await agree(a)
+    assert.deepEqual(await rows('select minimum_age, adult, terms_version from workspace_agreements'), [
+      { minimum_age: 16, adult: null, terms_version: '2026-12-14-v2' },
+    ])
     await assert.rejects(db.exec('delete from workspace_agreements'))
     await db.exec(`insert into workspaces(data) values ('{"notes":"private"}'); insert into storage.objects values ('career-exports','${a}/cv.docx');
      insert into portfolio_publications(slug,profile) values ('sample','{"name":"Sample"}') on conflict(owner_id) do update set profile=excluded.profile`)

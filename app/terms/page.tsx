@@ -14,10 +14,15 @@ export default function Terms() {
       <section>
         <h2>Who can use a workspace</h2>
         <p>
-          Private workspaces are for invited adults age 18 or older. Accept an invitation only if
-          it was sent to you. Keep passwords and verification codes private. Contact us if you
-          suspect someone has accessed your account. Visitors can explore fictional data and view
-          public portfolios without creating an account.
+          You must be at least 16 and have an invitation sent to you to open a private workspace.
+          By selecting Activate workspace, you confirm you meet the minimum age and agree to these
+          terms. If the law where you live requires permission from a parent or guardian, obtain
+          it before activating your account.
+        </p>
+        <p>
+          Keep passwords and verification codes private. Contact us if you suspect someone has
+          accessed your account. Visitors can explore fictional data and view public portfolios
+          without creating an account.
         </p>
       </section>
       <section>

@@ -20,7 +20,7 @@ export function Information({ title, intro, children, effective = true }: Props)
           <div className="info-wrap">
             <span className="eyebrow">
               {effective
-                ? <time dateTime="2026-12-14">Effective December 14, 2026</time>
+                ? <time dateTime="2026-12-14">Effective December 14, 2026 · Revision 2</time>
                 : 'Role Trail support'}
             </span>
             <h1>{title}</h1>

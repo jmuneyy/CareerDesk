@@ -5,7 +5,7 @@ import { Brand } from './brand'
 import { DeskApp, Session } from './desk'
 import { dateAt, deskSchema } from '@/lib/model'
 import { ErrorText, message, request } from './ui'
-import { termsVersion } from '@/lib/access'
+import { minimumAge, termsVersion } from '@/lib/access'
 
 export function PrivateDesk({ connected, invite = false }: { connected: boolean; invite?: boolean }) {
   const [session, start] = useState<Session>(),
@@ -37,19 +37,22 @@ export function PrivateDesk({ connected, invite = false }: { connected: boolean;
   }, [connected, invite])
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const button = (e.nativeEvent as SubmitEvent).submitter
+    if (invite && (!(button instanceof HTMLButtonElement) || button.name !== 'acceptTerms')) {
+      fail('Select Activate workspace to continue.')
+      return
+    }
+    const form = new FormData(e.currentTarget, button)
     wait(true)
     fail('')
-    const form = new FormData(e.currentTarget)
     try {
       await request('auth', {
         action: invite ? 'invite' : 'login',
         email: form.get('email'),
         password: form.get('password'),
-        ...(invite ? {
-          token: form.get('token'),
-          adult: form.has('adult'),
-          terms: form.has('terms') ? termsVersion : undefined,
-        } : {}),
+        ...(invite
+          ? { token: form.get('token'), acceptTerms: form.get('acceptTerms') }
+          : {}),
       })
       if (invite) location.replace('/app')
       else await load()
@@ -73,8 +76,8 @@ export function PrivateDesk({ connected, invite = false }: { connected: boolean;
         <h1>{invite ? 'Accept invitation' : 'Sign in'}</h1>
         <p>
           {invite
-            ? 'Use the email address and one-time code from your invitation. Choose a password for future visits.'
-            : 'Access is by invitation for adults 18 and older.'}
+            ? 'Enter the email and code from your invitation, then choose a password.'
+            : 'Continue to your private job search workspace.'}
         </p>
         <div className="notice">
           We use your email and credentials to manage access. Supabase handles authentication.
@@ -120,21 +123,22 @@ export function PrivateDesk({ connected, invite = false }: { connected: boolean;
                   autoComplete={invite ? 'new-password' : 'current-password'}
                 />
               </label>
-              {invite && (
-                <>
-                  <label className="check">
-                    <input type="checkbox" name="adult" required />
-                    I am at least 18 years old.
-                  </label>
-                  <label className="check notice">
-                    <input type="checkbox" name="terms" required />
-                    <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Use</a>.</span>
-                  </label>
-                  <small>We save the date, terms version and your age confirmation without a birth date.</small>
-                </>
-              )}
               <ErrorText error={error} />
-              <button className="primary" disabled={busy}>
+              {invite && (
+                <span className="notice" id="activation-terms">
+                  By selecting Activate workspace, you confirm you’re at least {minimumAge} and agree
+                  to the{' '}
+                  <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Use</a>.
+                </span>
+              )}
+              <button
+                type="submit"
+                className="primary"
+                name={invite ? 'acceptTerms' : undefined}
+                value={invite ? termsVersion : undefined}
+                aria-describedby={invite ? 'activation-terms' : undefined}
+                disabled={busy}
+              >
                 {busy ? 'Please wait…' : invite ? 'Activate workspace' : 'Sign in'}
                 <ArrowRight />
               </button>
@@ -149,6 +153,11 @@ export function PrivateDesk({ connected, invite = false }: { connected: boolean;
         <a className="link" href={invite ? '/app' : '/invite'}>
           {invite ? 'Already activated? Sign in' : 'Have an invitation? Enter your code'}
         </a>
+        {!invite && (
+          <small className="notice">
+            Our <a href="/terms">updated terms</a> now let invited members aged {minimumAge} and up join.
+          </small>
+        )}
         <hr />
         <a className="link" href="/demo">
           Explore the demo <ArrowRight />

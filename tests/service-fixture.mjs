@@ -42,7 +42,8 @@ createServer(async (req, res) => {
     }
     if (path === '/auth/v1/user' && req.method === 'GET') return json(200, user)
     if (path === '/rest/v1/workspace_agreements' && req.method === 'POST' && passwordSet &&
-        body.user_id === user.id && body.adult === true && body.terms_version === '2026-12-14') {
+        body.user_id === user.id && body.minimum_age === 16 && !('adult' in body) &&
+        body.terms_version === '2026-12-14-v2') {
       accepted = true
       return json(201, {})
     }

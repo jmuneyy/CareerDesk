@@ -3,16 +3,16 @@ import assert from 'node:assert/strict'
 import { accessRequest, termsVersion } from '../lib/access'
 import { requestSchema, topics } from '../lib/requests'
 
-test('The invitation action needs credentials, a code, age affirmation and current terms', () => {
+test('Activation requires an invitation code and acceptance of the current terms', () => {
   const credentials = { email: 'member@example.test', password: 'a test phrase only' }
-  const invite = { ...credentials, action: 'invite', token: '012345', terms: termsVersion, adult: true }
+  const invite = { ...credentials, action: 'invite', token: '012345', acceptTerms: termsVersion }
   assert.equal(accessRequest.safeParse(invite).success, true)
   assert.equal(accessRequest.safeParse({ ...credentials, action: 'login' }).success, true)
   assert.equal(accessRequest.safeParse({ ...credentials, action: 'register' }).success, false)
   for (const change of [
     { token: '' }, { token: '12345' }, { token: 'abcdef' }, { token: undefined },
-    { email: 'invalid' }, { adult: false }, { adult: undefined }, { terms: 'old' },
-    { terms: undefined }, { password: 'short' }, { role: 'admin' },
+    { email: 'invalid' }, { adult: true }, { minimum_age: 14 }, { acceptTerms: '2026-12-14' },
+    { acceptTerms: undefined }, { password: 'short' }, { role: 'admin' },
   ]) assert.equal(accessRequest.safeParse({ ...invite, ...change }).success, false)
 })
 

@@ -448,7 +448,8 @@ export function Portfolio({ data, save, demo, live, setLive, notify }: Props) {
           {!demo && (
             <div className="notice">
               <strong>Anyone can read and copy this page.</strong> Check every field, link and
-              project below{preview.email ? ', including your email address' : ''}. Unpublishing
+              project below{preview.email ? ', including your email address' : ''}. Leave out your
+              home address, school schedule and other details you want to keep private. Unpublishing
               removes the live page. Copies others made can remain.{' '}
               <External href="/privacy#publishing">How publishing works</External>
             </div>

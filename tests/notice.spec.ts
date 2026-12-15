@@ -30,7 +30,7 @@ test('The notices fit small screens and keyboard users can reach request links',
   await expect(page.getByRole('heading', { name: 'Contact Role Trail' })).toBeVisible()
 })
 
-test('A targeted invitation requires the code and both affirmations', async ({ page, request }) => {
+test('Activating with a code acknowledges the linked terms without extra checkboxes', async ({ page, request }) => {
   test.skip(!process.env.CI, 'Uses the CI-only local Supabase fixture')
   const invalid = await request.post('/api/auth', {
     data: { action: 'register', email: 'viewer@example.test', password: 'placeholder for test' },
@@ -44,16 +44,15 @@ test('A targeted invitation requires the code and both affirmations', async ({ p
   await page.getByLabel('One-time code').fill('012345')
   await page.getByLabel('Choose a password').fill('placeholder for test')
   const submit = page.getByRole('button', { name: 'Activate workspace' })
-  await submit.click()
-  await expect(page.locator('input[name="adult"]:invalid')).toHaveCount(1)
-  await page.locator('input[name="adult"]').check()
-  await submit.click()
-  await expect(page.locator('input[name="terms"]:invalid')).toHaveCount(1)
-  await page.locator('input[name="terms"]').check()
+  await expect(page.locator('form input[type="checkbox"]')).toHaveCount(0)
+  await expect(page.locator('#activation-terms')).toContainText('at least 16')
+  await expect(page.locator('#activation-terms a')).toHaveAttribute('href', '/terms')
+  await expect(submit).toHaveAccessibleDescription(/at least 16.*Terms of Use/)
   await submit.click()
   await expect(page.locator('form').getByRole('alert')).toContainText('Check the invited email')
   await page.getByLabel('One-time code').fill('456789')
-  await submit.click()
+  await submit.focus()
+  await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/app$/)
   await expect(page.getByRole('heading', { name: 'Job explorer' })).toBeVisible()
   await page.getByRole('button', { name: 'Portfolio' }).click()
@@ -62,6 +61,15 @@ test('A targeted invitation requires the code and both affirmations', async ({ p
   await page.getByLabel('Portfolio address').fill('test-member')
   await page.getByRole('button', { name: /Preview & publish/ }).click()
   await expect(page.getByRole('dialog')).toContainText('Anyone can read and copy this page.')
+})
+
+test('Public access information reflects the invitation age', async ({ page }) => {
+  for (const path of ['/app', '/terms', '/privacy']) {
+    await page.goto(path)
+    const main = page.locator('main')
+    await expect(main).toContainText('16')
+    await expect(main).not.toContainText(/18 or older|invited adults|18 and older/)
+  }
 })
 
 test('Anyone can file a private request without signing in', async ({ page }) => {

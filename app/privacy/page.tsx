@@ -34,8 +34,9 @@ export default function Privacy() {
           <strong>Invitations and accounts.</strong> The operator supplies the invited email
           address. We use it to deliver the invitation and verify account access. Supabase
           handles your email, one-time code, password and session credentials for authentication.
-          We keep an account ID, invitation and sign-in records and the date, age confirmation and
-          terms version recorded at activation. We do not ask for your birth date.
+          We keep your account ID, invitation and sign-in records. When you select Activate workspace,
+          we record the time, the minimum age you confirmed you meet and the terms version you
+          accepted. We do not ask for your birth date or exact age.
         </p>
         <p>
           <strong>Career records.</strong> We store what you save to organize your search. This may
@@ -135,10 +136,14 @@ export default function Privacy() {
       <section>
         <h2>Children and young people</h2>
         <p>
-          Role Trail is intended for adults. Private accounts require an invitation and age 18 or
-          older. We do not knowingly collect personal information from children under 13. If you
-          believe a child provided information, <a href="/contact">tell us</a> so we can investigate
-          and remove it as appropriate. Please avoid including the child’s personal details.
+          Private accounts are by invitation for people 16 and older. Your workspace starts
+          private. Before publishing, review the preview and leave out your home address, school
+          schedule and personal contact details. You can unpublish from your portfolio at any time.
+        </p>
+        <p>
+          We do not knowingly collect personal information from children under 13. If you think
+          someone under 16 has a workspace, or you need help removing a young person’s information,
+          {' '}<a href="/contact">contact Role Trail</a>. Please leave sensitive details out of the message.
         </p>
       </section>
       <section>
