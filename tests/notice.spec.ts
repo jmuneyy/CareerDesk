@@ -51,7 +51,7 @@ test('A targeted invitation requires the code and both affirmations', async ({ p
   await expect(page.locator('input[name="terms"]:invalid')).toHaveCount(1)
   await page.locator('input[name="terms"]').check()
   await submit.click()
-  await expect(page.getByRole('alert')).toContainText('Check the invited email')
+  await expect(page.locator('form').getByRole('alert')).toContainText('Check the invited email')
   await page.getByLabel('One-time code').fill('456789')
   await submit.click()
   await expect(page).toHaveURL(/\/app$/)
